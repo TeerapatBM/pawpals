@@ -1,26 +1,195 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pw-bg: #FFF8F0;
+  --pw-fg: #2D2D2D;
+  --pw-card: #FFFFFF;
+  --pw-border: #2D2D2D;
+  --pw-amber: #F59E0B;
+  --pw-purple: #A855F7;
+  --pw-pink: #EC4899;
+  --pw-muted: #9CA3AF;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: #FFF8F0;
+  --color-foreground: #2D2D2D;
+  --font-sans: var(--font-nunito);
+  --font-hand: var(--font-caveat);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #FFF8F0 !important;
+  color: #2D2D2D !important;
+  font-family: var(--font-sans), 'Nunito', Arial, Helvetica, sans-serif;
+}
+
+/* Hand-drawn / Sketchy border styles */
+.sketch-border {
+  border: 2.5px solid var(--pw-border);
+  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+  box-shadow: 2px 3px 0px rgba(0, 0, 0, 0.15);
+}
+
+.sketch-border-sm {
+  border: 2px solid var(--pw-border);
+  border-radius: 200px 12px 185px 12px/12px 185px 12px 200px;
+  box-shadow: 1px 2px 0px rgba(0, 0, 0, 0.1);
+}
+
+.sketch-border-round {
+  border: 2.5px solid var(--pw-border);
+  border-radius: 50%;
+  box-shadow: 2px 3px 0px rgba(0, 0, 0, 0.15);
+}
+
+.sketch-card {
+  background: var(--pw-card);
+  border: 2.5px solid var(--pw-border);
+  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+  box-shadow: 3px 4px 0px rgba(0, 0, 0, 0.12);
+  transition: all 0.2s ease;
+}
+
+.sketch-card:hover {
+  box-shadow: 4px 5px 0px rgba(0, 0, 0, 0.18);
+  transform: translateY(-1px);
+}
+
+.sketch-btn {
+  border: 2.5px solid var(--pw-border);
+  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+  box-shadow: 2px 3px 0px rgba(0, 0, 0, 0.2);
+  transition: all 0.15s ease;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sketch-btn:hover {
+  box-shadow: 3px 4px 0px rgba(0, 0, 0, 0.25);
+  transform: translateY(-1px);
+}
+
+.sketch-btn:active {
+  box-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2);
+  transform: translateY(1px);
+}
+
+.sketch-input {
+  border: 2px solid var(--pw-border);
+  border-radius: 200px 12px 185px 12px/12px 185px 12px 200px;
+  background: #FFFFFF;
+  transition: all 0.2s ease;
+}
+
+.sketch-input:focus {
+  border-color: var(--pw-amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+  outline: none;
+}
+
+/* Handwriting font for headings */
+.font-hand {
+  font-family: var(--font-hand), 'Caveat', cursive;
+}
+
+/* Doodle background pattern */
+.doodle-bg {
+  background-color: #FFF8F0;
+  background-image:
+    radial-gradient(circle, #e8ddd4 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Speech bubble style */
+.speech-bubble {
+  position: relative;
+  background: white;
+  border: 2.5px solid var(--pw-border);
+  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+  box-shadow: 2px 3px 0px rgba(0, 0, 0, 0.12);
+}
+
+.speech-bubble-own {
+  position: relative;
+  background: var(--pw-amber);
+  border: 2px solid var(--pw-border);
+  border-radius: 15px 225px 15px 255px/255px 15px 225px 15px;
+  color: white;
+}
+
+/* Wiggle animation */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+.animate-wiggle {
+  animation: wiggle 0.5s ease-in-out infinite;
+}
+
+/* Float animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-float {
+  animation: float 2s ease-in-out infinite;
+}
+
+/* Paw print decoration */
+@keyframes pawWalk {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+}
+
+/* Custom scrollbar - sketchy style */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5EDE4;
+  border-left: 2px solid var(--pw-border);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CCBFB3;
+  border: 1.5px solid var(--pw-border);
+  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B0A498;
+}
+
+/* Badge rarity styles */
+.rarity-common {
+  background: #F3F4F6;
+  color: #6B7280;
+  border: 1.5px solid #6B7280;
+}
+.rarity-uncommon {
+  background: #ECFDF5;
+  color: #059669;
+  border: 1.5px solid #059669;
+}
+.rarity-rare {
+  background: #EFF6FF;
+  color: #2563EB;
+  border: 1.5px solid #2563EB;
+}
+.rarity-legendary {
+  background: #FFFBEB;
+  color: #D97706;
+  border: 1.5px solid #D97706;
+}
+
+/* Notebook line background */
+.notebook-bg {
+  background-color: white;
+  background-image:
+    linear-gradient(#e8ddd4 1px, transparent 1px);
+  background-size: 100% 28px;
 }

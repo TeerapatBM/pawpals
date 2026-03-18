@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users ───────────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique @db.VarChar(24)
+  passwordHash String?
+  isGuest      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastActiveAt DateTime @default(now())
+
+  character          Character?
+  purchases          Purchase[]
+  chatParticipations ChatParticipant[]
+
+  @@index([username])
+  @@index([lastActiveAt])
+}
+
+// ─── Characters ──────────────────────────────────────────────────────
+
+enum CharacterType {
+  DOG
+  CAT
+}
+
+model Character {
+  id               String        @id @default(cuid())
+  userId           String        @unique
+  type             CharacterType
+  equippedHatId    String?
+  equippedShirtId  String?
+  equippedOutfitId String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  equippedHat    ShopItem? @relation("EquippedHat", fields: [equippedHatId], references: [id])
+  equippedShirt  ShopItem? @relation("EquippedShirt", fields: [equippedShirtId], references: [id])
+  equippedOutfit ShopItem? @relation("EquippedOutfit", fields: [equippedOutfitId], references: [id])
+}
+
+// ─── Shop Items / Skins ─────────────────────────────────────────────
+
+enum ItemCategory {
+  HAT
+  SHIRT
+  OUTFIT
+}
+
+enum ItemRarity {
+  COMMON
+  UNCOMMON
+  RARE
+  LEGENDARY
+}
+
+model ShopItem {
+  id             String          @id @default(cuid())
+  name           String          @db.VarChar(64)
+  description    String?         @db.VarChar(256)
+  category       ItemCategory
+  rarity         ItemRarity      @default(COMMON)
+  priceInCents   Int
+  imageUrl       String
+  compatibleWith CharacterType[]
+  isDefault      Boolean         @default(false)
+  isActive       Boolean         @default(true)
+  stripePriceId  String?         @unique
+  createdAt      DateTime        @default(now())
+
+  purchases        Purchase[]
+  equippedAsHat    Character[] @relation("EquippedHat")
+  equippedAsShirt  Character[] @relation("EquippedShirt")
+  equippedAsOutfit Character[] @relation("EquippedOutfit")
+
+  @@index([category])
+  @@index([rarity])
+  @@index([isActive])
+}
+
+// ─── Purchases / Inventory ──────────────────────────────────────────
+
+model Purchase {
+  id               String   @id @default(cuid())
+  userId           String
+  itemId           String
+  stripePaymentId  String?  @unique
+  stripeSessionId  String?  @unique
+  pricePaidInCents Int
+  purchasedAt      DateTime @default(now())
+
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item ShopItem @relation(fields: [itemId], references: [id])
+
+  @@unique([userId, itemId])
+  @@index([userId])
+}
+
+// ─── Chat Sessions ──────────────────────────────────────────────────
+
+enum ChatSessionStatus {
+  ACTIVE
+  ENDED_BY_USER
+  ENDED_BY_PARTNER
+  ENDED_BY_SYSTEM
+}
+
+model ChatSession {
+  id        String            @id @default(cuid())
+  status    ChatSessionStatus @default(ACTIVE)
+  startedAt DateTime          @default(now())
+  endedAt   DateTime?
+
+  participants ChatParticipant[]
+  messages     ChatMessage[]
+
+  @@index([status])
+  @@index([startedAt])
+}
+
+model ChatParticipant {
+  id            String @id @default(cuid())
+  chatSessionId String
+  userId        String
+
+  chatSession ChatSession @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([chatSessionId, userId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id            String   @id @default(cuid())
+  chatSessionId String
+  senderUserId  String
+  content       String   @db.VarChar(2000)
+  sentAt        DateTime @default(now())
+
+  chatSession ChatSession @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+
+  @@index([chatSessionId, sentAt])
+}
